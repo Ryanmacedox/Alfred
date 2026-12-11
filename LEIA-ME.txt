@@ -1,0 +1,82 @@
+J.A.R.V.I.S. - código do aplicativo (versão 2.0)
+
+ARQUIVOS
+- index.html ............ o aplicativo inteiro (interface, núcleo animado, conversas, configurações)
+- sw.js ................. permite abrir o app e ler os livros salvos sem internet
+- manifest.webmanifest .. permite instalar o app na tela inicial do celular
+- icons/ ................ ícones do app
+- regras-de-seguranca.md  regras do que o Jarvis bloqueia (para o prompt de sistema da IA)
+
+COMO PUBLICAR NO GITHUB PAGES
+1. Envie TODOS os arquivos para a raiz do repositório (index.html precisa ter esse nome).
+2. Em Settings > Pages, escolha a branch principal e a pasta raiz.
+3. Abra o endereço uma vez com internet. Depois disso o app e os livros salvos abrem offline.
+4. No Chrome do celular: menu (três pontos) > Adicionar à tela inicial.
+
+OBSERVAÇÕES (versão 1.9)
+- Livros, imagens e arquivos ficam salvos no próprio aparelho (IndexedDB), por isso funcionam offline.
+- IA REAL: em Configurações > Integrações cole a chave da OpenAI (ChatGPT) e/ou do Gemini. As chaves ficam só no
+  aparelho. Gemini pesquisa na web (com fontes); ChatGPT usa o modelo de busca quando disponível.
+- VOZ: o microfone usa o reconhecimento de voz do Chrome (precisa de internet e permissão). Para ele falar, use a
+  voz do aparelho ou ative "Voz realista da OpenAI" em Integrações.
+- AGENDA: eventos próprios + importar/exportar .ics. Para espelhar com o celular, crie um Client ID no Google Cloud
+  (API Google Calendar, aplicativo da Web, origem = endereço do GitHub Pages) e conecte em Integrações.
+- BIBLIOTECA: adicione livros, arquivos ou pasta; toque em "Perguntar" (ou cite o nome do arquivo na conversa)
+  para o Jarvis ler PDF, TXT e imagens.
+- Limite da web: o app só ouve com ele aberto, e não controla outros apps do celular (isso exige app Android nativo).
+
+
+INTEGRAÇÃO OLLAMA MOBILE (VERSÃO 2.0)
+- Em Configurações > Integrações, preencha o endereço do servidor compartilhado pelo Ollama Mobile.
+- Informe o nome do modelo (ou toque em "Listar modelos", se o servidor oferecer /v1/models).
+- Em Início > Modelo de IA, selecione "Ollama Mobile".
+- A integração usa a API compatível com OpenAI em /v1/chat/completions.
+- Para funcionar, o servidor precisa aceitar conexões do navegador e permitir CORS para o endereço do JARVIS.
+- O endereço padrão http://127.0.0.1:11434/v1 é apenas uma referência comum do Ollama; use o endereço/porta realmente exibidos pelo Ollama Mobile.
+- O chat envia o prompt, o histórico recente e texto/imagens. PDF direto não é suportado por esta integração; converta-o para TXT.
+
+
+CÉREBRO PRÓPRIO (VERSÃO 2.1)
+- jarvis-brain.js é o cérebro do Jarvis. Em Início > Modelo de IA ele vem como "Cérebro Jarvis (próprio)".
+- Resolve sozinho, sem internet: mudar voz/velocidade/tom, mudar tom de fala e como ele te chama, guardar/esquecer
+  memórias, agenda (consultar e criar eventos), hora/data, cálculos, timers e as regras de segurança.
+- Memória: fica no armazenamento interno do aparelho (IndexedDB "jarvis-brain"), sem limite. Em Configurações >
+  Armazenamento aparece só quanto está em uso, sem teto.
+- Conversa aberta: o cérebro repassa ao Ollama (ou ChatGPT/Gemini, se tiver chave), já com seu tratamento e suas memórias no prompt.
+- Exemplos: "me chame de chefe", "fale de forma informal", "voz mais grave", "lembre que meu aniversário é em 5 de maio",
+  "o que você sabe sobre mim", "marque dentista amanhã às 15h", "timer de 10 minutos", "quanto é 12 vezes 8".
+
+VERSÃO 2.3 — IA FORTE
+- Fala: o Jarvis só fala as respostas no modo de voz (botão azul ao lado do microfone). No modo normal ele só escreve.
+- Voz: com a chave da OpenAI em Integrações, o modo de voz usa a voz HQ no estilo mordomo britânico (grave, calma, elegante).
+  Sem a chave, usa a voz do aparelho (preset "Jarvis Filme"). A voz do ator do filme não pode ser reproduzida.
+- Cérebro: quanto mais forte o modelo conectado, mais potente ele fica. Prioridade: n8n > Claude > ChatGPT > Gemini > Ollama.
+  Claude (chave da Anthropic) é o recomendado. Respostas aparecem em tempo real (Claude, ChatGPT, Gemini e Ollama).
+- Imagens: anexe uma imagem para ele analisar (Claude, ChatGPT, Gemini ou Ollama com modelo de visão). Para criar: peça
+  "crie uma imagem de..." (usa Gemini ou OpenAI, conforme a chave).
+
+
+VERSÃO 3.0 — CÉREBRO FEITO DO ZERO (substitui o que as notas antigas dizem sobre o "Cérebro Jarvis")
+- No modo "Cérebro Jarvis" nenhuma IA de terceiros é chamada para responder, criar ou analisar imagens.
+  Os outros modos (ChatGPT, Gemini, Ollama) continuam no menu, se você quiser.
+- Arquivos: jarvis-brain.js (cérebro e rede neural), jarvis-data.js (treino e conhecimento),
+  jarvis-vision.js (visão), jarvis-art.js (desenho).
+- Como ensinar:
+    "aprenda que ..."                      guarda um fato
+    "quando eu disser X responda Y"        cria resposta ou comando
+    "errado, o certo é ..."  ou botão 👎   corrige a última resposta
+    "eu quis dizer ..."                    ensina a entender aquela frase
+    anexar TXT + "aprenda este arquivo"    estuda o conteúdo
+    anexar imagem + "isto é ..."           ensina a reconhecer
+- Tavily: Configurações > Integrações > chave tvly-... Sem chave o app tenta o acesso gratuito limitado.
+  "npx @tavily/cli init" é um comando de computador para quem programa; o app usa a API do Tavily direto.
+- Voz: a transcrição usa o reconhecimento do Chrome, que no Android precisa de internet.
+  A fala usa as vozes do aparelho com tom grave. Escolha uma voz masculina em Personalizar > Voz.
+- Backup: Configurações > Integrações > Exportar backup.
+- Instalar: publique no GitHub Pages (https) e use "Adicionar à tela inicial".
+
+
+ATUALIZAÇÃO 3.0 — AJUSTES SOLICITADOS
+- A conversa utiliza exclusivamente o Cérebro próprio do J.A.R.V.I.S.; o seletor de provedores foi removido.
+- A tela Configurações > Integrações mantém somente a chave e o teste de pesquisa do Tavily.
+- As chaves antigas de provedores removidos são ignoradas pela versão atual.
